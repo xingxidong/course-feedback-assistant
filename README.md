@@ -1,6 +1,6 @@
 # 课评助手
 
-面向每周物理课程反馈的本地工具：一次填写课程内容，为多名学生生成个性化反馈，审核后通过 macOS 微信桌面端精准投递。
+每周写物理课反馈时，课程内容只填一次，再为每位学生补上课堂表现。工具在本机生成反馈草稿，检查后可用 macOS 微信发到对应的群。
 
 ## 安全边界
 
@@ -20,9 +20,9 @@
 /Users/dongxingxi/Applications/课评助手.app
 ```
 
-应用会自动检查本地服务：服务未运行时启动服务，已经运行时直接打开页面。
+应用会在需要时启动本地服务，然后打开页面。
 
-也可以使用终端启动：
+也可以从终端启动。
 
 1. 保持 macOS 微信已登录并打开主窗口。
 2. 确保 Terminal/ChatGPT 已获得：
@@ -54,7 +54,7 @@ zsh start.command
 GPT-5.6（OpenAI）
 ```
 
-课程内容和必要的学生课堂观察会发送给该模型生成反馈；微信群名和微信聊天记录不会随生成请求发送。主模型不可用时依次使用：
+课程内容和必要的学生课堂观察会发送给该模型生成反馈；微信群名和微信聊天记录不会随生成请求发送。主模型不可用时，按以下顺序尝试生成反馈。
 
 1. `deepseek-chat`（DeepSeek，API 密钥保存在 macOS 钥匙串）
 2. 本地规则生成器
@@ -74,8 +74,6 @@ export COURSE_FEEDBACK_MODEL="your-model"
 ./start.command
 ```
 
-模型调用失败时自动退回内置生成器。
-
 ## 自检
 
 ```bash
@@ -83,11 +81,11 @@ cd /Users/dongxingxi/wechat-course-feedback
 zsh scripts/doctor.command
 ```
 
-自检包括：Python、Node、微信桥接、Python 语法和单元测试。
+脚本会检查 Python、Node 和微信桥接，检查 Python 语法并运行单元测试。
 
 ## 数据
 
-所有数据保存在本机：
+本地数据库的路径如下。
 
 ```text
 data/course_feedback.sqlite3
@@ -121,4 +119,4 @@ vendor/wechat-fastbridge/      微信辅助功能底座
 vendor/wechat-fastbridge/LICENSES/LICENSE
 ```
 
-本项目增加了 `draft` 动作：在完成会话标题核验后，只向微信输入框写入并回读验证，不触发发送。
+本项目加了 `draft` 动作。它先确认会话标题，再把文字填进微信输入框，读回输入框中的内容核对。发送仍由单独的操作完成。

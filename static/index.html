@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:none;box
 </style></head>
 <body>
 <header class="top">
-  <div class="brand"><h1>课评助手</h1><p>课程整理、反馈审核与微信投递</p></div>
+  <div class="brand"><h1>课评助手</h1><p>写课程反馈，检查后发到微信群</p></div>
   <div class="status" aria-label="系统状态"><span class="pill"><span id="wxDot" class="dot"></span><span id="wxText">检查微信中</span></span><span class="pill">模型：<span id="modelText">检查中</span></span><span class="pill">仅在本机运行</span></div>
 </header>
 <div class="shell">
@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:none;box
       <div class="content">
         <div class="course-grid">
           <div class="field"><label>周次 / 日期</label><input id="label" placeholder="例如：2026 年第 45 周"></div>
-          <div class="field"><label>课程概述</label><input id="intro" placeholder="简要说明本节课的学习内容与目标"></div>
+          <div class="field"><label>课程概述</label><input id="intro" placeholder="这节课讲了什么，希望学生掌握什么"></div>
           <div class="field wide"><label>知识点（每行一项）</label><textarea id="topics" placeholder="例如：动量守恒、人船模型、流体类动量定理；每行填写一个知识点"></textarea></div>
         </div>
         <div class="field-heading"><label>选择本周上课学生</label><span class="field-help"><button class="text-btn" onclick="chooseStudents(true)">全选</button><button class="text-btn" onclick="chooseStudents(false)">清空</button></span></div>
@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:none;box
       <div id="drafts" class="drafts"></div>
     </section>
     <section class="card">
-      <h2><span class="section-title"><span class="step">03</span><span>最近操作</span></span><span class="section-meta">发送与写入记录</span></h2>
+      <h2><span class="section-title"><span class="step">03</span><span>最近操作</span></span><span class="section-meta">微信发送和草稿写入记录</span></h2>
       <div id="logs" class="content log"></div>
     </section>
   </main>
@@ -107,6 +107,6 @@ async function saveStudent(){try{await api('/api/students',{method:'POST',body:J
 async function generateAll(){const ids=[...document.querySelectorAll('.studentChoice:checked')].map(x=>+x.dataset.id);const notes={};ids.forEach(id=>notes[id]=$(`note-${id}`)?.value||'');if(!ids.length)return toast('请先选择本周上课学生',true);$('generateBtn').disabled=true;try{const d=await api('/api/generate',{method:'POST',body:JSON.stringify({label:$('label').value,course_intro:$('intro').value,topics:$('topics').value,student_ids:ids,student_notes:notes})});toast(`已生成 ${d.count} 条反馈`);await refresh()}catch(e){toast(e.message,true)}finally{$('generateBtn').disabled=false}}
 async function saveDraft(id,{notify=true,refreshAfter=true}={}){try{await api(`/api/drafts/${id}`,{method:'POST',body:JSON.stringify({content:$(`draft-${id}`).value})});if(notify)toast('草稿已保存');if(refreshAfter)await refresh();return true}catch(e){toast(e.message,true);throw e}}
 async function prepareOne(id){if(!confirm('只把这条反馈写入对应微信输入框，不会发送。继续吗？'))return;try{await saveDraft(id,{notify:false,refreshAfter:false});const d=await api(`/api/drafts/${id}/prepare`,{method:'POST',body:'{}'});toast(d.ok?'已写入微信输入框':'写入失败',!d.ok);refresh()}catch(e){}}
-async function sendOne(id){if(prompt('即将真实发送微信消息。请输入：确认发送')!=='确认发送')return toast('已取消发送');try{await saveDraft(id,{notify:false,refreshAfter:false});const d=await api(`/api/drafts/${id}/send`,{method:'POST',body:JSON.stringify({confirmation:'确认发送'})});toast(d.ok?'发送成功，已从当前列表移除':'发送失败',!d.ok);refresh()}catch(e){}}
+async function sendOne(id){if(prompt('这条反馈将发到微信。要继续，请输入“确认发送”。')!=='确认发送')return toast('已取消发送');try{await saveDraft(id,{notify:false,refreshAfter:false});const d=await api(`/api/drafts/${id}/send`,{method:'POST',body:JSON.stringify({confirmation:'确认发送'})});toast(d.ok?'发送成功，已从当前列表移除':'发送失败',!d.ok);refresh()}catch(e){}}
 refresh();
 </script></body></html>

@@ -14,27 +14,21 @@
 
 ## 启动
 
-以后直接在 Finder 或 Spotlight 中打开：
-
-```text
-/Users/dongxingxi/Applications/课评助手.app
-```
-
-应用会在需要时启动本地服务，然后打开页面。
-
-也可以从终端启动。
-
-1. 保持 macOS 微信已登录并打开主窗口。
-2. 确保 Terminal/ChatGPT 已获得：
-   - 系统设置 → 隐私与安全性 → 辅助功能
-3. 在终端运行：
+下载并解压仓库。需要 macOS、Python 3、Node.js 和 Xcode 命令行工具。先在终端进入解压后的目录，再运行：
 
 ```bash
-cd /Users/dongxingxi/wechat-course-feedback
 zsh start.command
 ```
 
-浏览器会打开：<http://127.0.0.1:8765>
+启动后可在浏览器打开 <http://127.0.0.1:8765>。需要把反馈填入微信时，先登录 macOS 微信并打开主窗口。在系统设置的“隐私与安全性”里，为运行脚本的终端开启“辅助功能”和“屏幕录制”权限。
+
+常用的话，可以在项目目录生成一个双击启动的 App：
+
+```bash
+osacompile -o "课评助手.app" "scripts/课评助手.applescript"
+```
+
+双击项目里的“课评助手.app”即可打开工作台。单独移动 App 后，首次启动服务时按提示选择项目目录。
 
 ## 首次使用
 
@@ -71,13 +65,12 @@ export COURSE_FEEDBACK_DISABLE_LLM=1
 export COURSE_FEEDBACK_API_BASE="https://your-api/v1"
 export COURSE_FEEDBACK_API_KEY="your-key"
 export COURSE_FEEDBACK_MODEL="your-model"
-./start.command
+zsh start.command
 ```
 
 ## 自检
 
 ```bash
-cd /Users/dongxingxi/wechat-course-feedback
 zsh scripts/doctor.command
 ```
 

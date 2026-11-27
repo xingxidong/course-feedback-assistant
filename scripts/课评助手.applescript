@@ -24,7 +24,7 @@ end run
 
 on isProjectFolder(projectPath)
     try
-        do shell script "cd " & quoted form of projectPath & " && /usr/bin/test -f start.command && /usr/bin/test -f app.py"
+        do shell script "cd " & quoted form of projectPath & " && test -f start.command && test -f app.py"
         return true
     on error
         return false
